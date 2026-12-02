@@ -555,7 +555,7 @@ function viewMeeting(id){const m=db.meetings.find(x=>x.id===id);if(!m||!canMeeti
  const inv=db.meetingInvitations.find(i=>i.meetingId===id&&i.userId===me.id);
  detailRecord('Meeting — '+m.title,[['Project',pname(m.projectId)],['Organizer',uname(m.createdBy)],['Date',m.date],['Time',m.time],['Agenda',m.notes],['Outcomes',m.outcomes],['Online Meeting URL',m.url],['My Invitation Status',inv?.status||'Organizer'],['My Decline Reason',inv?.reason],['Cancellation Reason',m.cancelReason],['Status',m.status]]);}
 function viewChange(id){const c=db.changes.find(x=>x.id===id);if(!c||!canProject(c.projectId))return;
- detailRecord('Change request — '+c.title,[['Project',pname(c.projectId)],['Title',c.title],['Description',c.description],['Cost',money(c.cost)],['Delay (days)',c.delay],['Resource Impact',c.resources],['Evaluation',c.evaluation],['Status',c.status]]);}
+ detailRecord('Change request — '+c.title,[['Project',pname(c.projectId)],['Title',c.title],['Description',c.description],['Cost',money(c.cost)],['Delay (days)',c.delayDays],['Resource Impact',c.resourceImpact],['Evaluation',c.evaluation],['Status',c.status]]);}
 /* PROJECT REQUESTS */
 
 function renderRequests() {

@@ -21,6 +21,18 @@ INSTALLATION:
 DEMO ACCOUNTS: client, manager, developer, finance, supplier, management,
 admin at <role>@demo.com with password 123456.
 
+SAMPLE DATA:
+The app opens with a populated demo company (14 projects, 80 tasks, 66 supplier
+statements, payments, meetings, messages, documents, feedback, notifications).
+- seed.js builds the dataset; all dates are relative to the day it is first
+  opened. It is kept separate from the UI so it can be replaced by API data.
+- Set USE_SAMPLE_DATA = false in data.js to start with only the 7 demo accounts.
+- Other seeded logins (password Nova@2026): e.g. amirah.zulkifli@novatech-solutions.com.my
+  (manager), kavitha.subramaniam@... (developer), farhan.ismail@borneoharvest.com.my (client).
+- A browser that still holds the old empty demo data is upgraded automatically
+  once. Browsers holding real records are never changed. To reload the sample
+  data manually: localStorage.removeItem('novatech_v3') in DevTools, then refresh.
+
 NEW WORKFLOWS:
 - Project request: objectives, expected completion, features, requirements.
 - Proposal: scope, schedule, deliverables, terms, expiry date. Expiry is

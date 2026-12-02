@@ -96,7 +96,11 @@ const MENUS = {
 };
 for(const entries of Object.values(MENUS))entries.push(["account","Account Settings","⚙"]);
 
-const INITIAL_DATA = {
+// Sample data lives in seed.js. Set to false to start with the bare demo
+// accounts (BASE_DATA below) instead of the populated dataset.
+const USE_SAMPLE_DATA = true;
+
+const BASE_DATA = {
   users:[
     {id:1,name:"Sarah Lim",email:"client@demo.com",password:"123456",role:"client",active:true},
     {id:2,name:"Daniel Tan",email:"manager@demo.com",password:"123456",role:"manager",active:true},
@@ -106,9 +110,6 @@ const INITIAL_DATA = {
     {id:6,name:"Rachel Goh",email:"management@demo.com",password:"123456",role:"management",active:true},
     {id:7,name:"System Admin",email:"admin@demo.com",password:"123456",role:"admin",active:true}
   ],
-  milestones:[],
-  issues:[],
-  messages:[],
   milestones:[],
   issues:[],
   messages:[],
@@ -140,7 +141,37 @@ const INITIAL_DATA = {
   activity:[]
 };
 
+const INITIAL_DATA = USE_SAMPLE_DATA ? buildSeedData() : BASE_DATA;
+
 const cloneData = value => JSON.parse(JSON.stringify(value));
+
+// A browser that only holds the old empty demo data (no requests, proposals,
+// projects or tasks) is upgraded to the sample dataset once. Accounts the
+// user registered meanwhile (and their supplier profiles) are carried over.
+// Browsers with real working data are never touched.
+function hasBusinessRecords(data) {
+  return ["requests","proposals","projects","tasks"].some(k =>
+    Array.isArray(data[k]) && data[k].length);
+}
+
+function seedFreshData(old) {
+  const fresh = cloneData(INITIAL_DATA);
+  if (old && Array.isArray(old.users)) {
+    const known = new Set(fresh.users.map(u => String(u.email).toLowerCase()));
+    const idMap = new Map();
+    for (const u of old.users) {
+      if (!u || known.has(String(u.email).toLowerCase())) continue;
+      const id = nextId(fresh.users);
+      idMap.set(u.id,id);
+      fresh.users.push({...u,id});
+    }
+    for (const s of Array.isArray(old.suppliers) ? old.suppliers : []) {
+      if (!idMap.has(s.userId)) continue;
+      fresh.suppliers.push({...s,id:nextId(fresh.suppliers),userId:idMap.get(s.userId)});
+    }
+  }
+  return fresh;
+}
 
 function saveData(data) {
   localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
@@ -156,10 +187,16 @@ function loadData() {
 
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     data = cloneData(INITIAL_DATA);
+  } else if (USE_SAMPLE_DATA && INITIAL_DATA.seedVersion &&
+    data.seedVersion !== INITIAL_DATA.seedVersion && !hasBusinessRecords(data)) {
+    data = seedFreshData(data);
   }
 
   for (const [key,value] of Object.entries(INITIAL_DATA)) {
-    if (!Array.isArray(data[key])) data[key] = cloneData(value);
+    if (Array.isArray(value) && !Array.isArray(data[key])) data[key] = cloneData(value);
+  }
+  if (INITIAL_DATA.settings && (!data.settings || typeof data.settings !== "object")) {
+    data.settings = cloneData(INITIAL_DATA.settings);
   }
 
   // Migrate old records without deleting existing projects.
